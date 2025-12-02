@@ -1,0 +1,297 @@
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.button import Button
+from kivy.uix.label import Label
+from kivy.uix.screenmanager import ScreenManager, Screen
+from kivy.uix.gridlayout import GridLayout
+from kivy.graphics import Color, Rectangle
+from kivy.core.window import Window
+from sympy import *
+class CalculatorScreen(Screen):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        layout = BoxLayout(orientation='vertical')
+        with layout.canvas.before:
+            Color(1, 1, 1, 1)  # Blanc
+            self.rect = Rectangle(size=Window.size, pos=layout.pos)
+        self.label = Label(text="",color=(0,0,0,1))
+        layout.add_widget(self.label)
+        buttons = [
+            ['7', '8', '9', '/'],
+            ['4', '5', '6', '*'],
+            ['1', '2', '3', '-'],
+            [ 'C','0', 'x', '+'],
+            ['(',')','tan(','^'],
+            ['exp(','cos(','sin(','atan('],
+            ['acos(','asin(','√(','log('],
+            ['<=','=']
+        ]
+        for row in buttons:
+            h_layout = BoxLayout(spacing=5, padding=5)
+            for button in row:
+                if((button=='/') or (button=='*') or (button=='-')  or (button=='+') or (button=='^')):
+                    h_layout.add_widget(Button(text=button, pos_hint={'center_x': 0.5}, color=(1, 0, 0, 1) , on_release=self.on_button_press))
+                elif button =='C' or button=='<=':
+                    h_layout.add_widget(Button(text=button, pos_hint={'center_x': 0.5}, background_color=(1, 1, 1, 0.7), color=(0, 1, 0, 1), on_release=self.on_button_press))
+                elif button=='=':
+                    h_layout.add_widget(Button(text=button,pos_hint={'center_x': 0.5}, background_color=(1, 0, 0, 1), color=(0, 0, 0, 1), on_release=self.on_button_press))
+                else:
+                    h_layout.add_widget(Button(text=button,pos_hint={'center_x': 0.5}, background_color=(1, 1, 1, 0.4), color=(0, 0, 0, 1), on_release=self.on_button_press))
+            layout.add_widget(h_layout)
+        #egual_button = Button(text='=', pos_hint={'center_x': 0.5})
+        #clear_button.bind(on_release=self.clear)
+        #layout.add_widget(egual_button)
+        layout.add_widget(Button(text='Back', pos_hint={'center_x': 0.5}, on_release=self.go_back))
+        self.add_widget(layout)
+        self.last_was_operator = None
+        self.last_button = None
+        self.result = None
+
+    def on_button_press(self, instance):
+        current = self.label.text
+        button_text = instance.text
+
+        if button_text == 'C':
+            # Clear the input
+            self.label.text = ''
+        elif button_text == '<=':
+            if self.label.text[len(self.label.text)-5:] in ['atan(','asin(','acos(']:
+                self.label.text =self.label.text[:len(self.label.text)-5]
+            elif self.label.text[len(self.label.text)-4:] in ['tan(','sin(','cos(','log(','exp('] :
+                self.label.text =self.label.text[:len(self.label.text)-4]
+            else:
+                self.label.text =self.label.text[:-1] 
+        elif button_text == '=':
+            # Calculate the result
+            
+            try:
+                #self.result = str(eval(current))
+                #self.label.text = ''  # Réinitialiser l'écran de calculatrice
+                app = App.get_running_app()
+                #self.manager.get_screen('result').update_result(self.label.text)
+                #self.manager.current = 'result'
+                app.root.get_screen('result').update_result(self.label.text)
+                app.root.current = 'result'
+            except Exception:
+                self.label.text = 'Error'
+        else:
+            if current == '0':
+                # If the current input is 0, replace it with the new number
+                self.label.text = ''
+            new_text = current + button_text
+            self.label.text = new_text
+
+    def clear(self, instance):
+        self.label.text = ''
+
+    def go_back(self, instance):
+        self.manager.current = 'home'
+
+class HomeScreen(Screen):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        layout = GridLayout(cols=2, spacing=20, padding=20)
+        with layout.canvas.before:
+            Color(1, 1, 1, 1)  # Blanc
+            self.rect = Rectangle(size=Window.size, pos=layout.pos)
+        layout.add_widget(Button(text="primitive",background_color=(1, 1, 1, 0.7), on_release=self.go_to_calculator1))
+        layout.add_widget(Button(text="derivation", on_release=self.go_to_calculator2))
+        layout.add_widget(Button(text="roots", on_release=self.go_to_calculator3))
+        layout.add_widget(Button(text="factorization",background_color=(1, 1, 1, 0.7), on_release=self.go_to_calculator4))
+        layout.add_widget(Button(text="simplification",background_color=(1, 1, 1, 0.7), on_release=self.go_to_calculator5))
+        layout.add_widget(Button(text="Development", on_release=self.go_to_calculator6))
+        layout.add_widget(Button(text="decomposition", on_release=self.go_to_calculator7))
+        layout.add_widget(Button(text="serial development",background_color=(1, 1, 1, 0.7), on_release=self.go_to_calculator8))
+        self.add_widget(layout)
+
+    def go_to_calculator1(self, instance):
+        App.get_running_app().user_name='1'
+        self.manager.current = 'calculator'
+    def go_to_calculator2(self, instance):
+        App.get_running_app().user_name='2'
+        self.manager.current = 'calculator'
+    def go_to_calculator3(self, instance):
+        App.get_running_app().user_name='3'
+        self.manager.current = 'calculator'
+    def go_to_calculator4(self, instance):
+        App.get_running_app().user_name='4'
+        self.manager.current = 'calculator'
+    def go_to_calculator5(self, instance):
+        App.get_running_app().user_name='5'
+        self.manager.current = 'calculator' 
+    def go_to_calculator6(self, instance):
+        App.get_running_app().user_name='6'
+        self.manager.current = 'calculator'
+    def go_to_calculator7(self, instance):
+        App.get_running_app().user_name='7'
+        self.manager.current = 'calculator'
+    def go_to_calculator8(self, instance):
+        App.get_running_app().user_name='8'
+        self.manager.current = 'calculator'       
+class ResultScreen(Screen):
+    def tran(self,p):
+        p=p.replace('**','^')
+        p=p.replace('*','')
+        p=p.replace('sqrt','√')
+        return p
+    
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        layout = BoxLayout(orientation='vertical')
+        with layout.canvas.before:
+            Color(1, 1, 1, 1)  # Blanc
+            self.rect = Rectangle(size=Window.size, pos=layout.pos)
+        self.result_label = Label(text="",color=(0,0,0,1),markup=True)
+        #self.display_label = Label(text="",color=(0,0,0,1),markup=True)
+        #layout.add_widget(self.display_label)
+        self.display_label = Label(text="",color=(0,0,1,1), font_size='20sp', halign='center',size_hint=(1, 1), valign='middle',markup=True)
+        self.display_label.bind(texture_size=self.display_label.setter('size'))
+
+        # Taille de la fenêtre moins un décalage pour permettre le retour à la ligne
+        self.display_label.text_size = (Window.width - 20, None)
+        #layout.add_widget(self.results)
+        layout.add_widget(self.display_label)
+        layout.add_widget(Button(text="Back",background_color=(0.12, 0.63, 0.957, 0.7), size_hint=(1, 0.3), on_release=self.go_to_home))
+        self.add_widget(layout)
+    def on_enter(self):
+        app = App.get_running_app()
+        n = app.user_name
+        g=self.result_label.text
+        for i in range(0, len(g)):
+            if ((g[i] == 'x' and (i + 1 == len(g) or g[i + 1] != 'p') or g[i].isdigit() or g[i] == ')') and (i+1!=len(g) and g[i + 1] not in ['+', '-', '^', '*', ')','/'] )):
+                if g[i].isdigit() :
+                    if(i+1!=len(g) and not(g[i+1].isdigit())):
+                        g = g[:i + 1] + '*' + g[i + 1:]
+                else:
+                    g = g[:i + 1] + '*' + g[i + 1:]
+        for i in range(0,len(g)):
+            if g[i]=='√':
+                g=g[:i]+'sqrt'+g[i+1:]
+            if g[i]=='^':
+                g=g[:i]+'**'+g[i+1:]
+        expression = sympify(g)
+        if n == '1':
+            x = Symbol('x')
+            try:
+                integral = integrate(expression, x)
+                integral=str(integral)
+                integral=self.tran(integral)
+                self.display_label.text = integral
+            except Exception as e:
+                self.display_label.text = "Erreur "
+        if n == '2':
+            x = Symbol('x')
+            try:
+                integ = diff(expression, x)
+                integ=str(integ)
+                integ=self.tran(integ)
+                self.display_label.text = integ
+            except Exception as e:
+                self.display_label.text = "Erreur "
+        if n == '3':
+            x = Symbol('x')
+            try:
+                l=[]
+                dict = roots(sympify(expression))
+                for i in dict.keys():
+                    for j in range(0,dict[i]):
+                        i=str(i).replace('sqrt','√')
+                        i=str(i).replace('**','^')
+                        l.append(i)
+                self.display_label.text =f'{len(l)}racine: {l}'
+            except Exception as e:
+                self.display_label.text = "Erreur "
+        if n == '4':
+            x = Symbol('x')
+            try:
+
+                sh=""
+                l=[]
+                x=Symbol('x')
+                dict = roots(sympify(expression))
+                s=str(sympify(expression))
+                if s[0]!='x' and s[0]!='t' and s[0]!='-' :
+                    sh=sh+s[0]+'*'
+                if s[0]=='-':
+                    sh=sh+'-1*'
+                for i in dict.keys():
+                    if 'x' in str(expression):
+                        sh=sh+'(x-('+str(i)+'))**'+str(dict[i])+'*'
+                    
+                sh=sh[:len(sh)-1]
+                m=str(sympify(sh))
+                l.append(-1)
+                for i in range (0,len(m)):
+                    if m[i]=='*'and m[i-1]!='*'and m[i+1]!='*' and m[:i].count('(')==m[:i].count(')')and 'x' in ( m[l[len(l)-1]+1:i]) :
+                        l.append(i)
+                l.append(len(m))
+                j=0
+                ch=""
+                while j<len(l)-1:
+                    if 'I' in m[l[j]+1:l[j+1]]:
+                        d=str(expand(sympify(m[l[j]+1:l[j+2]])))
+                        ch=ch+'('+d+')*'
+                        j=j+2
+                    else:
+                        ch=ch+m[l[j]+1:l[j+1]]+'*'
+                        j=j+1
+                ch=ch[:len(ch)-1]
+                ch=str(sympify(ch))
+                ch=self.tran(ch)
+                self.display_label.text = ch
+            except Exception as e:
+                self.display_label.text = "Erreur "
+        if n == '5':
+            x = Symbol('x')
+            try:
+                inte = simplify(expression)
+                inte=str(inte)
+                inte=self.tran(inte)
+                self.display_label.text = inte
+            except Exception as e:
+                self.display_label.text = "Erreur "
+        if n == '6':
+            x = Symbol('x')
+            try:
+                inte = expand(expression)
+                inte=str(inte)
+                inte=self.tran(inte)
+                self.display_label.text =inte
+            except Exception as e:
+                self.display_label.text = "Erreur " 
+        if n == '7':
+            x = Symbol('x')
+            try:
+                inte = apart(expression)
+                inte=str(inte)
+                inte=self.tran(inte)
+                self.display_label.text = inte
+            except Exception as e:
+                self.display_label.text = "Erreur " 
+        if n == '8':
+            x = Symbol('x')
+            try:
+                inte = expression.series()
+                inte=str(inte)
+                inte=self.tran(inte)
+                self.display_label.text = inte
+            except Exception as e:
+                self.display_label.text = "Erreur "         
+    def update_result(self, result):
+        self.result_label.text = result
+
+    def go_to_home(self, instance):
+        self.manager.current = 'home'
+class MainApp(App):
+
+    def build(self):
+        sm = ScreenManager()
+        sm.add_widget(HomeScreen(name='home'))
+        sm.add_widget(CalculatorScreen(name='calculator'))
+        sm.add_widget(ResultScreen(name='result'))
+        return sm
+
+if __name__ == '__main__':
+    app = MainApp()
+    app.run()
+
